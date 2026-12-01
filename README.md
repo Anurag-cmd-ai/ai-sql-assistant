@@ -1,11 +1,13 @@
 # AI-Powered SQL Assistant
+Built an NLP-to-SQL assistant enabling non-technical users to query databases   using natural language.
 
+## Objective
 Ask questions about a MySQL database in plain English.
 The assistant writes the SQL with Gemini, runs it safely and explains the result.
 
 A small t-shirt store database in `sample_db/` is included as a reference and test database.
 
-## Files
+## Project Architecture
 ```
 ai-sql-assistant/
 ├── app.py              # Streamlit screen (run this)
@@ -21,17 +23,14 @@ ai-sql-assistant/
     └── tshirt_store_notes.txt
 ```
 
-## Quick start (sample database)
-1. MySQL Workbench -> open `sample_db/tshirt_store_schema.sql` -> change the password on the `CREATE USER` line -> run all.
-2. Copy `.env.example` to `.env`, add your Gemini API key and the same DB password.
-3. `pip install -r requirements.txt`
-4. `streamlit run app.py`
+## Features
+Natural language to SQL: no SQL knowledge needed
+Self-correcting: if MySQL rejects a query, the AI gets the error and one chance to fix it
+Plain-English answers: a 2–4 sentence summary of the result
+Data tools: table view, optional bar chart, CSV download, "SQL used" viewer
 
-## Use your own database
-1. Create a read-only MySQL user (`GRANT SELECT` only).
-2. Set `DB_NAME`, `DB_USER`, `DB_PASSWORD` in `.env`.
-3. Optional: write a notes file about your tables and set `DOMAIN_NOTES_FILE`.
-4. Replace `EXAMPLES` in `app.py` with questions about your data.
+## Author 
+Anurag Tiwari
 
-## Safety
-Read-only MySQL user + SELECT-only check + one statement only + automatic LIMIT.
+
+
