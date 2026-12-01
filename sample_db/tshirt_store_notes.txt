@@ -1,0 +1,8 @@
+- t_shirts.price is the full price of one t-shirt.
+- discounts.pct_discount is a percentage (20 means 20% off).
+- Join discounts with: JOIN discounts d ON d.t_shirt_id = t.t_shirt_id
+- Price after discount = price * (1 - pct_discount / 100).
+- A t-shirt with no row in discounts has no discount. Use LEFT JOIN when the
+  question is about all t-shirts, and JOIN when it is only about discounted ones.
+- Stock value = price * stock_quantity.
+- Give result columns short, readable names using AS.
