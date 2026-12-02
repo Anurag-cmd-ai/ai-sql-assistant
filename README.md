@@ -41,23 +41,32 @@ Data tools: table view, optional bar chart, CSV download, "SQL used" viewer
    .\.venv\Scripts\Activate.ps1
 
 3. Install Dependencies
+
    
+   ```powershell
    python -m pip install -r requirements.txt
 
 4. Create .env from the example:
 
+    
+   ```powershell
    Copy-Item .env.example .env
 
 5. Add your Gemini API key to .env:
-  
+   
+   ```powershell
    GOOGLE_API_KEY=your_api_key
 
 6. Make sure mystore.db exists. If it is missing, create the sample database:
- 
+
+   
+   ```powershell
    python build_sqlite_db.py
 
 7. Start the app:
- 
+
+   
+   ```powershell
    streamlit run app.py
 
    Open the local URL printed in the terminal, usually http://localhost:8501.
