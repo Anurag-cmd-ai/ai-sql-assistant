@@ -1,6 +1,9 @@
 # AI-Powered SQL Assistant
 Built an NLP-to-SQL assistant enabling non-technical users to query databases   using natural language.
 
+## Live Link
+Hosted on Streamlit Community Cloud. https://ai-sqlquery-assistant.streamlit.app/
+
 <img width="1642" height="867" alt="image" src="https://github.com/user-attachments/assets/a10797a5-82d9-43e7-802c-13af6d9d6ccb" />
 
 ## Objective
