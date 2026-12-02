@@ -1,19 +1,23 @@
 """
 app.py - the Streamlit screen.   Run with:  streamlit run app.py
 
-Flow: question -> AI writes SQL -> clean -> safety check -> run in MySQL
-      (if MySQL gives an error, the AI gets ONE chance to fix the query)
+Flow: question -> AI writes SQL -> clean -> safety check -> run in SQLite
+      (if SQLite gives an error, the AI gets ONE chance to fix the query)
       -> show table -> AI explains the result
 """
 
 import os
 import time
-from unittest import result
-
 import streamlit as st
 from dotenv import load_dotenv
 
 load_dotenv()
+try:
+    for key, value in st.secrets.items(): 
+        if isinstance(value, str):
+            os.environ.setdefault(key, value)
+except Exception:
+    pass  
 
 # This must be the first Streamlit command
 st.set_page_config(page_title="AI-Powered SQL Assistant", page_icon="🗄️", layout="wide")
@@ -92,8 +96,8 @@ def show_sidebar(engine):
     settings = get_settings()
     with st.sidebar:
         st.subheader("Connection")
-        st.success(f"Connected to `{settings['name']}`")
-        st.caption(f"{settings['user']}@{settings['host']}:{settings['port']}")
+        st.success(f"Connected to `{settings['file']}`")
+        st.caption("SQLite file, opened read-only")
 
         st.subheader("Settings")
         max_rows = st.slider("Max rows shown", 10, 500, 100, step=10)
@@ -147,7 +151,12 @@ def show_result(result):
 def main():
     st.title("AI-Powered SQL Assistant")
     st.caption("Ask in plain English. The app writes the SQL, runs it on MySQL and explains the result.")
-
+    app_password = os.getenv("APP_PASSWORD")
+    if app_password:
+       entered = st.text_input("Password", type="password")
+       if entered != app_password:
+          st.stop()
+ 
     if not os.getenv("GOOGLE_API_KEY"):
         st.error("GOOGLE_API_KEY is missing. Add it to your .env file.")
         st.stop()

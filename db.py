@@ -1,44 +1,49 @@
-"""
-db.py - everything about MySQL:
-connect, read table structure, run queries, and check the SQL is safe.
-"""
-
 import os
 import re
-from urllib.parse import quote_plus
+import sqlite3
+from pathlib import Path
 
 import pandas as pd
 from sqlalchemy import create_engine, inspect, text
+from sqlalchemy.pool import NullPool
 
 # The AI is never allowed to use these words
 FORBIDDEN_WORDS = [
     "insert", "update", "delete", "drop", "alter",
     "truncate", "create", "grant", "revoke", "rename",
+    "pragma", "attach", "detach", "replace",
 ]
 
 
+def get_db_path():
+    """Path of the SQLite file. Set DB_FILE in .env / secrets to use another one."""
+    file_name = os.getenv("DB_FILE", "mystore.db")
+    return (Path(__file__).resolve().parent / file_name).resolve()
+
+
 def get_settings():
-    """Read the database settings from the environment (.env file)."""
-    return {
-        "user": os.getenv("DB_USER", "root"),
-        "password": os.getenv("DB_PASSWORD", ""),
-        "host": os.getenv("DB_HOST", "localhost"),
-        "port": os.getenv("DB_PORT", "3306"),
-        "name": os.getenv("DB_NAME", "mystore"),
-    }
+    """Small dictionary used by the sidebar."""
+    return {"file": get_db_path().name}
 
 
 def get_engine():
-    """Create the connection engine (it connects only when first used)."""
-    s = get_settings()
-    # quote_plus makes passwords with symbols like @ or # safe to use
-    password = quote_plus(s["password"])
-    url = f"mysql+pymysql://{s['user']}:{password}@{s['host']}:{s['port']}/{s['name']}"
-    return create_engine(url)
+    """Create the connection engine.
+
+    The file is opened with mode=ro (read-only), so SQLite itself refuses
+    every write, even if a bad query gets past is_safe_sql().
+    """
+    path = get_db_path()
+
+    def connect():
+        return sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True)
+
+    return create_engine("sqlite://", creator=connect, poolclass=NullPool)
 
 
 def test_connection(engine):
     """Try a tiny query. Returns (True/False, message)."""
+    if not get_db_path().exists():
+        return False, f"Database file not found: {get_db_path().name}"
     try:
         with engine.connect() as conn:
             conn.execute(text("SELECT 1"))
@@ -54,19 +59,19 @@ def get_table_overview(engine):
     with engine.connect() as conn:
         for name in inspector.get_table_names():
             columns = [col["name"] for col in inspector.get_columns(name)]
-            row_count = conn.execute(text(f"SELECT COUNT(*) FROM `{name}`")).scalar()
+            row_count = conn.execute(text(f'SELECT COUNT(*) FROM "{name}"')).scalar()
             overview.append({"table": name, "columns": columns, "rows": row_count})
     return overview
 
 
 def get_schema(engine):
     """Return the CREATE TABLE statement of every table (the AI reads this)."""
-    parts = []
     with engine.connect() as conn:
-        for name in inspect(engine).get_table_names():
-            row = conn.execute(text(f"SHOW CREATE TABLE `{name}`")).fetchone()
-            parts.append(row[1])
-    return "\n\n".join(parts)
+        rows = conn.execute(text(
+            "SELECT sql FROM sqlite_master "
+            "WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND sql IS NOT NULL"
+        )).fetchall()
+    return "\n\n".join(row[0] for row in rows)
 
 
 def run_query(engine, sql):

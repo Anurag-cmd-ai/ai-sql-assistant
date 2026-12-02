@@ -1,7 +1,5 @@
 streamlit>=1.35
 pandas
 SQLAlchemy>=2.0
-pymysql
-cryptography
 python-dotenv
 langchain-google-genai

@@ -1,7 +1,7 @@
 """
 llm.py - everything about Gemini:
 write SQL, fix SQL, explain results. The prompts are generic,
-so the assistant works with any MySQL database.
+so the assistant works with any SQLite database.
 """
 
 import os
@@ -43,10 +43,10 @@ def clean_sql(raw_text):
 
 
 def generate_sql(llm, question, schema):
-    """Ask the AI to turn an English question into a MySQL SELECT query."""
+    """Ask the AI to turn an English question into a SQLite SELECT query."""
     prompt = f"""
-You are a MySQL expert.
-Write ONE MySQL SELECT query that answers the question.
+You are a SQLite expert.
+Write ONE SQLite SELECT query that answers the question.
 
 Database schema:
 {schema}
@@ -63,9 +63,9 @@ Question: {question}
 
 
 def fix_sql(llm, question, schema, bad_sql, error_message):
-    """Give the AI the MySQL error and ask for a corrected query."""
+    """Give the AI the SQLite error and ask for a corrected query."""
     prompt = f"""
-You are a MySQL expert. This query failed in MySQL.
+You are a SQLite expert. This query failed in SQLite.
 
 Database schema:
 {schema}
@@ -75,10 +75,10 @@ Question: {question}
 Failed query:
 {bad_sql}
 
-MySQL error:
+SQLite error:
 {error_message}
 
-Write a corrected MySQL SELECT query.
+Write a corrected SQLite SELECT query.
 Return ONLY the SQL query. No explanation, no markdown, no backticks.
 """
     return llm.invoke(prompt)
